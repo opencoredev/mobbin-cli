@@ -10,8 +10,8 @@ export function searchKind(command: string | undefined): SearchKind {
   return "screens";
 }
 
-export function queryFromPositionals(positionals: string[]): string {
-  const withoutSearch = positionals[0] === "search" ? positionals.slice(1) : positionals;
+export function queryFromPositionals(positionals: string[], command: ParsedArgs["command"]): string {
+  const withoutSearch = command !== "search" && positionals[0] === "search" ? positionals.slice(1) : positionals;
   const query = withoutSearch.join(" ").trim();
   if (!query) throw new Error("Missing search query.");
   return query;

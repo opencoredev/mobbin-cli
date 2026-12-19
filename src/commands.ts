@@ -90,7 +90,7 @@ export async function commandStatus(flags: ParsedArgs["flags"]): Promise<void> {
 
 export async function commandSearch(command: string | undefined, positionals: string[], flags: ParsedArgs["flags"]): Promise<void> {
   const kind = searchKind(command);
-  const query = queryFromPositionals(positionals);
+  const query = queryFromPositionals(positionals, command);
   const credential = await loadCredential();
   const body = buildSearchBody(kind, query, flags);
   const result =
