@@ -1,5 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import { buildSearchBody, collectImageUrls, parseArgs, redactSecret } from "./index";
+import { queryFromPositionals } from "./src/search";
 import { parseMcpResponse, parseSseDataEvents } from "./src/mcp";
 
 describe("parseArgs", () => {
@@ -20,6 +21,22 @@ describe("parseArgs", () => {
     expect(parsed.flags.platform).toBe("web");
     expect(parsed.flags.limit).toBe("3");
     expect(parsed.flags.json).toBe(true);
+  });
+});
+
+describe("search queries", () => {
+  test("only resource commands consume a search subcommand", () => {
+    const query = (...argv: string[]) => {
+      const { command, positionals } = parseArgs(argv);
+      return queryFromPositionals(positionals, command);
+    };
+
+    expect(query("search", "search")).toBe("search");
+    expect(query("search", "search", "bar")).toBe("search bar");
+    expect(query("screens", "search", "search")).toBe("search");
+    expect(query("flows", "search", "checkout")).toBe("checkout");
+    expect(() => query("sections", "search")).toThrow("Missing search query.");
+    expect(() => query("search")).toThrow("Missing search query.");
   });
 });
 
